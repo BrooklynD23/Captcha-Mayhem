@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useSyncExternalStore, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,9 +11,21 @@ import { generateRound, type Round } from '@/game/colors';
 
 const STARTING_LIVES = 3;
 
+// True in the browser/app, false during web server rendering. Colors are random,
+// so the board is only drawn on the client to avoid a server/client mismatch.
+const subscribe = () => () => {};
+function useIsClient() {
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+}
+
 export default function GameScreen() {
   const { visionMode, assist } = useSettings();
   const { width } = useWindowDimensions();
+  const isClient = useIsClient();
   const gridWidth = Math.min(width - Spacing.four * 2, 420);
 
   const [level, setLevel] = useState(1);
@@ -71,7 +83,9 @@ export default function GameScreen() {
           {feedback}
         </ThemedText>
 
-        {gameOver ? (
+        {!isClient ? (
+          <ThemedView style={{ width: gridWidth, height: gridWidth }} />
+        ) : gameOver ? (
           <Pressable onPress={restart} style={({ pressed }) => pressed && styles.pressed}>
             <ThemedView type="backgroundSelected" style={styles.button}>
               <ThemedText type="smallBold">Play again (score {score})</ThemedText>
