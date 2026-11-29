@@ -109,7 +109,7 @@ Color Clash can be played by people who are colorblind. Players choose a mode un
 | Blue-Yellow | Tritanopia | Reds and Cyans |
 | Grayscale | Achromatopsia and also for Players who want to Play with No Color| Grays Only |
 
-**The Key Rule:** In every colorblind mode, the odd tile differs from the others **only in brightness (the lightness of the tile)**, never only in hue. 
+**The Key Rule:** In every colorblind mode, the odd tile differs from the others **only in brightness (the lightness of the tile)**, never only in hue. Almost everyone can see brightness differences, while hue differences can be invisible depending on the type of colorblindness. Please keep this rule if you change the color logic.
 
 Other Accessibility Features:
 
@@ -117,7 +117,7 @@ Other Accessibility Features:
 - **Timer** can be turned off for unlimited duration of playing until lives are lost.
 - Settings are saved on the device and stay set between launches.
 - Every tile has the same screen-reader label, so the label never reveals the answer.
-- Important information never relies on color alone for example, the selected setting shows ●, and the low-time warning is larger and underlined).
+- Important information never relies on color alone (for example, the selected setting shows ●, and the low-time warning is larger and underlined).
 
 ### Where the Code Lives
 
