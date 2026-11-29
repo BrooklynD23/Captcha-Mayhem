@@ -84,7 +84,7 @@ export default function GameScreen() {
         </ThemedText>
 
         {!isClient ? (
-          <ThemedView style={{ width: gridWidth, height: gridWidth }} />
+          <ThemedView style={styles.boardPlaceholder} />
         ) : gameOver ? (
           <Pressable onPress={restart} style={({ pressed }) => pressed && styles.pressed}>
             <ThemedView type="backgroundSelected" style={styles.button}>
@@ -137,6 +137,12 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.four,
     borderRadius: Spacing.four,
+  },
+  // Fixed size (not based on window width) so the server and browser render it the same.
+  boardPlaceholder: {
+    width: '100%',
+    maxWidth: 420,
+    aspectRatio: 1,
   },
   stat: {
     alignItems: 'center',
