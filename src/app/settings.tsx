@@ -7,7 +7,7 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useSettings, VisionModeOptions } from '@/context/settings';
 
 export default function SettingsScreen() {
-  const { visionMode, setVisionMode, assist, setAssist } = useSettings();
+  const { visionMode, setVisionMode, assist, setAssist, timed, setTimed } = useSettings();
 
   return (
     <ThemedView style={styles.container}>
@@ -43,23 +43,56 @@ export default function SettingsScreen() {
               </Pressable>
             );
           })}
+          <ThemedText type="smallBold" style={styles.sectionTitle}>
+            Gameplay
+          </ThemedText>
 
-          <ThemedView type="backgroundElement" style={[styles.option, styles.row]}>
-            <ThemedView type="backgroundElement" style={styles.rowText}>
-              <ThemedText type="smallBold">Assist mode</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                Keeps the odd tile easier to spot at high levels
-              </ThemedText>
-            </ThemedView>
-            <Switch value={assist} onValueChange={setAssist} accessibilityLabel="Assist mode" />
-          </ThemedView>
+          <SwitchRow
+            title="Timer"
+            description="60 Seconds Per Game. Turn off to play at your own pace."
+            value={timed}
+            onValueChange={setTimed}
+          />
+          <SwitchRow
+            title="Assist Mode"
+            description="Keeps the Odd Tile easier to spot at high levels"
+            value={assist}
+            onValueChange={setAssist}
+          />
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );
 }
 
+function SwitchRow({
+    title,
+    description,
+    value,
+    onValueChange,
+}: {
+    title: string;
+    description: string;
+    value: boolean;
+    onValueChange: (on: boolean) => void;
+}) {
+    return (
+        <ThemedView type="backgroundElement" style={[styles.option, styles.row]}>
+            <ThemedView type="backgroundElement" style={styles.rowText}>
+                <ThemedText type="smallBold">{title}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                    {description}
+                </ThemedText>
+            </ThemedView>
+            <Switch value={value} onValueChange={onValueChange} accessibilityLabel={title} />
+        </ThemedView>
+    );
+}
+
 const styles = StyleSheet.create({
+  sectionTitle: {
+    marginTop: Spacing.three,
+  },
   container: {
     flex: 1,
     flexDirection: 'row',
