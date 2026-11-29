@@ -98,6 +98,44 @@ Each round should:
 
 As difficulty increases, the shade difference can become smaller or the grid can become larger. The game should remain playable on small screens and across Android, iOS, and web.
 
+## Accessibility: Colorblind and Vision Modes
+
+Color Clash can be played by people who are colorblind. Players choose a mode under **Settings -> Color Vision**:
+
+| Mode | For | Colors Used |
+| --- | --- | --- |
+| Standard | Typical Color Vision | Full Color Wheel | 
+| Red-Green | Protanopia or Deuteranopia | Yellows and Blues |
+| Blue-Yellow | Tritanopia | Reds and Cyans |
+| Grayscale | Achromatopsia and also for Players who want to Play with No Color| Grays Only |
+
+**The Key Rule:** In every colorblind mode, the odd tile differs from the others **only in brightness (the lightness of the tile)**, never only in hue. 
+
+Other Accessibility Features:
+
+- **Assist Mode** keeps the brightness difference from getting too small at high levels.
+- **Timer** can be turned off for unlimited duration of playing until lives are lost.
+- Settings are saved on the device and stay set between launches.
+- Every tile has the same screen-reader label, so the label never reveals the answer.
+- Important information never relies on color alone for example, the selected setting shows ●, and the low-time warning is larger and underlined).
+
+### Where the Code Lives
+
+- `src/game/colors.ts`: the safe hue list for each mode (`HUES`) and the difficulty curve (`deltaForLevel`, `gridSizeForLevel`) 
+- `src/context/settings.tsx`: the saved settings (vision mode, assist, timer)
+- `src/app/settings.tsx`: the Settings screen
+
+To add a new mode, add it to `VisionMode` and `VisionModeOptions` in `settings.tsx` and give it a hue list in `HUES`. TypeScript will flag `HUES` until you do.
+
+### Testing Color Vision Modes
+
+You do not need a colorblind tester to check your changes:
+
+1. Run `npm run web`.
+2. Open Chrome DevTools, press **Cmd+Shift+P** (Mac) or **Ctrl+Shift+P** (Windows), and run **Show Rendering**.
+3. Under **Emulate Vision Deficiencies**, pick Protanopia, Deuteranopia, Tritanopia or Achromatopsia.
+4. Play a few levels in the matching mode. The odd tile should still be findable, even at high levels.
+
 ## Project structure
 
 ```text
@@ -105,6 +143,8 @@ src/
 ├── app/          # Expo Router screens and layouts
 ├── components/   # Reusable UI components
 ├── constants/    # Theme and shared constants
+├── context/      # Shared app state (saved settings)
+├── game/         # Game logic (color generation and difficulty)
 └── hooks/        # Reusable React hooks
 assets/           # App icons, splash screen, and other static assets
 app.json          # Expo configuration
