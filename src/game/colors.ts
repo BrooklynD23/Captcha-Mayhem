@@ -29,6 +29,21 @@ export function deltaForLevel(level: number, assist: boolean) {
   return Math.max(floor, 20 - (level - 1) * 1.5);
 }
 
+/**
+ * Points awarded for clearing a level.
+ * Rewards advancement and larger boards without letting the score grow too
+ * quickly. The smaller color differences are already represented by level.
+ * Assist mode lowers the final reward without changing play.
+ */
+export function scoreForLevel(level: number, assist: boolean) {
+  const gridSize = gridSizeForLevel(level);
+  const levelPoints = 10 + (level - 1) * 2;
+  const gridPoints = (gridSize - 2) * 5;
+  const assistMultiplier = assist ? 0.8 : 1;
+
+  return Math.max(1, Math.round((levelPoints + gridPoints) * assistMultiplier));
+}
+
 function pick<T>(list: T[]) {
   return list[Math.floor(Math.random() * list.length)];
 }

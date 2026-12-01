@@ -1,5 +1,5 @@
 // import { useSyncExternalStore, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -7,7 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { TileGrid } from '@/components/tile-grid';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useSettings, VisionModeOptions } from '@/context/settings';
-import { generateRound, type Round } from '@/game/colors';
+import { generateRound, scoreForLevel, type Round } from '@/game/colors';
 
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -82,11 +82,12 @@ export default function GameScreen() {
 
     if (index === round.oddIndex) {
       const next = level + 1;
+      const points = scoreForLevel(level, assist);
 
-      setScore((s) => s + level);
+      setScore((s) => s + points);
       setLevel(next);
       setRound(generateRound(next, visionMode, assist));
-      setFeedback('Nice Job!');
+      setFeedback(`Nice Job! +${points}`);
     } else {
       setLives((l) => l - 1);
       setFeedback(lives - 1 <= 0 ? 'Game Over' : 'Not that one!');
@@ -118,37 +119,39 @@ export default function GameScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ThemedText type="subtitle">Color Clash</ThemedText>
+        {hasStarted && <ThemedText type="subtitle">Color Clash</ThemedText>}
 
         {!hasStarted ? (
           <View style={styles.homeContent}>
-            <ThemedText type="title" style={styles.homeTitle}>
-              Find the odd tile
-            </ThemedText>
-            <ThemedText themeColor="textSecondary" style={styles.homeDescription}>
-              Test your vision, beat the clock, and see how high you can score.
-            </ThemedText>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Play Color Clash"
-              disabled={!loaded}
-              onPress={restart}
-              style={({ pressed }) => [styles.playButton, pressed && styles.pressed, !loaded && styles.disabled]}
-            >
-              <ThemedText type="smallBold" style={styles.playButtonText}>
-                {loaded ? 'Play' : 'Loading…'}
+            <View style={styles.homeCard}>
+              <Image source={require('@/assets/images/ui/color-clash-logo.png')} style={styles.logo} resizeMode="contain" />
+              <ThemedText type="smallBold" style={styles.gameTag}>COLOR PUZZLE</ThemedText>
+              <ThemedText type="title" style={styles.homeTitle}>Find the odd tile</ThemedText>
+              <ThemedText themeColor="textSecondary" style={styles.homeDescription}>
+                Spot the difference before the clock runs out.
               </ThemedText>
-            </Pressable>
-            <ThemedText type="small" themeColor="textSecondary">
-              Tap the tile that looks different
-            </ThemedText>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Play Color Clash"
+                disabled={!loaded}
+                onPress={restart}
+                style={({ pressed }) => [styles.playButton, pressed && styles.pressed, !loaded && styles.disabled]}
+              >
+                <ThemedText type="smallBold" numberOfLines={1} style={styles.playButtonText}>
+                  {loaded ? 'PLAY' : 'LOADING'}
+                </ThemedText>
+              </Pressable>
+              <ThemedText type="small" themeColor="textSecondary" style={styles.helperText}>
+                Tap the tile that looks different
+              </ThemedText>
+            </View>
           </View>
         ) : (
           <>
             <ThemedView type="backgroundElement" style={styles.stats}>
               <Stat label="Level" value={level} />
               <Stat label="Score" value={score} />
-              <Stat label="Lives" value={'♥'.repeat(Math.max(lives, 0)) || '–'} />
+              <LifeStat lives={lives} />
               {timed && (
                 <Stat label="Time" value={`${timeLeft}s`} warn={timeLeft <= 10} />
               )}
@@ -181,6 +184,7 @@ export default function GameScreen() {
                     </ThemedView>
                   </Pressable>
                   <Pressable onPress={goHome} style={({ pressed }) => [styles.homeButton, pressed && styles.pressed]}>
+                    <Image source={require('@/assets/images/ui/home-icon.png')} style={styles.smallActionIcon} />
                     <ThemedText type="smallBold" themeColor="textSecondary">Home</ThemedText>
                   </Pressable>
                 </View>
@@ -218,6 +222,23 @@ function Stat({
       <ThemedText type="smallBold" style={warn && styles.warn}>
         {value}
       </ThemedText>
+    </ThemedView>
+  );
+}
+
+function LifeStat({ lives }: { lives: number }) {
+  return (
+    <ThemedView type="backgroundElement" style={styles.stat}>
+      <ThemedText type="small" themeColor="textSecondary">Lives</ThemedText>
+      <View style={styles.livesIcons} accessibilityLabel={`${Math.max(lives, 0)} lives remaining`}>
+        {Array.from({ length: STARTING_LIVES }, (_, index) => (
+          <Image
+            key={index}
+            source={require('@/assets/images/ui/heart-full.png')}
+            style={[styles.heartIcon, index >= lives && styles.heartLost]}
+          />
+        ))}
+      </View>
     </ThemedView>
   );
 }
@@ -261,26 +282,52 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.three,
+  },
+  homeCard: {
+    width: '100%',
+    maxWidth: 380,
+    alignItems: 'center',
+    paddingHorizontal: Spacing.four,
+    paddingVertical: Spacing.five,
+    gap: Spacing.two,
   },
   homeTitle: {
+    fontSize: 36,
+    lineHeight: 42,
     textAlign: 'center',
+  },
+  gameTag: {
+    color: '#3BAA5C',
+    letterSpacing: 2,
+  },
+  logo: {
+    width: '100%',
+    maxWidth: 360,
+    height: 130,
   },
   homeDescription: {
     maxWidth: 300,
     textAlign: 'center',
+    marginBottom: Spacing.two,
   },
   playButton: {
-    minWidth: 180,
+    width: 220,
+    height: 64,
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.five,
     borderRadius: Spacing.four,
-    backgroundColor: '#208AEF',
+    backgroundColor: '#3BAA5C',
+    borderWidth: 2,
+    borderColor: '#20543A',
   },
   playButtonText: {
-    color: '#ffffff',
+    color: '#FFFDF5',
     fontSize: 20,
+  },
+  helperText: {
+    marginTop: Spacing.one,
   },
   disabled: {
     opacity: 0.6,
@@ -302,8 +349,28 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   homeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
+  },
+  smallActionIcon: {
+    width: 24,
+    height: 24,
+  },
+  livesIcons: {
+    flexDirection: 'row',
+    gap: 2,
+    height: 24,
+    alignItems: 'center',
+  },
+  heartIcon: {
+    width: 22,
+    height: 22,
+  },
+  heartLost: {
+    opacity: 0.22,
   },
   pressed: {
     opacity: 0.7,

@@ -9,18 +9,18 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#FFFFFF',
+    background: '#252C52',
+    backgroundElement: '#252C52',
+    backgroundSelected: '#39456F',
+    textSecondary: '#B8C0DD',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#FFFFFF',
+    background: '#252C52',
+    backgroundElement: '#202747',
+    backgroundSelected: '#303B64',
+    textSecondary: '#AEB8D8',
   },
 } as const;
 
@@ -50,6 +50,11 @@ export const Fonts = Platform.select({
     mono: 'var(--font-mono)',
   },
 });
+
+export const GameFonts = {
+  regular: 'Fredoka_500Medium',
+  bold: 'Fredoka_700Bold',
+} as const;
 
 export const Spacing = {
   half: 2,
