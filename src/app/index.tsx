@@ -47,6 +47,7 @@ export default function GameScreen() {
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT);
   const [round, setRound] = useState<Round>(() => generateRound(1, visionMode, assist));
   const [feedback, setFeedback] = useState('Tap the tile that looks different');
+  const [hasStarted, setHasStarted] = useState(false);
 
   // Start a new board whenever the vision setting changes.
   // (including when saved settings finish loading at startup).
@@ -62,7 +63,7 @@ export default function GameScreen() {
 
   // Count down once per second while a timed game is on screen.
   // Pauses on the Settings tab and after the game ends.
-  const clockRunning = timed && loaded && isFocused && !gameOver;
+  const clockRunning = timed && loaded && hasStarted && isFocused && !gameOver;
   
   useEffect(() => {
     if (!clockRunning) {
@@ -99,6 +100,17 @@ export default function GameScreen() {
     setTimeLeft(TIME_LIMIT);
     setRound(generateRound(1, visionMode, assist));
     setFeedback('Tap the tile that looks different');
+    setHasStarted(true);
+  }
+
+  function goHome() {
+    setLevel(1);
+    setScore(0);
+    setLives(STARTING_LIVES);
+    setTimeLeft(TIME_LIMIT);
+    setRound(generateRound(1, visionMode, assist));
+    setFeedback('Tap the tile that looks different');
+    setHasStarted(false);
   }
 
   const modeLabel = VisionModeOptions.find((o) => o.value === visionMode)?.label;
@@ -108,50 +120,82 @@ export default function GameScreen() {
       <SafeAreaView style={styles.safeArea}>
         <ThemedText type="subtitle">Color Clash</ThemedText>
 
-        <ThemedView type="backgroundElement" style={styles.stats}>
-          <Stat label="Level" value={level} />
-          <Stat label="Score" value={score} />
-          <Stat label="Lives" value={'♥'.repeat(Math.max(lives, 0)) || '–'} />
-          {timed && (
-            <Stat label="Time" value={`${timeLeft}s`} warn={timeLeft <= 10} />
-          )}
-        </ThemedView>
-
-        <ThemedText themeColor="textSecondary" accessibilityLiveRegion="polite">
-          {timeUp ? "Time's Up!" : feedback}
-        </ThemedText>
-        
-        {/* Saved settings load on the device, so the board waits for them. This also
-           keeps the web server render (which cannot read them) free of random colors. */}
-        <View
-          style={styles.boardArea}
-          onLayout={({ nativeEvent }) => {
-            const { width: areaWidth, height: areaHeight } = nativeEvent.layout;
-            setBoardArea((current) =>
-              current.width === areaWidth && current.height === areaHeight
-                ? current
-                : { width: areaWidth, height: areaHeight },
-            );
-          }}
-        >
-          {!loaded ? (
-            <ThemedView style={[styles.boardPlaceholder, { width: gridWidth, height: gridWidth }]} />
-          ) : gameOver ? (
-            <Pressable onPress={restart} style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundSelected" style={styles.button}>
-                <ThemedText type="smallBold">Play again (score {score})</ThemedText>
-              </ThemedView>
-            </Pressable>
-          ) : gridWidth > 0 ? (
-            <TileGrid round={round} size={gridWidth} onTilePress={handleTilePress} />
-          ) : null}
-
-          {visionMode !== 'standard' && (
-            <ThemedText type="small" themeColor="textSecondary">
-              Vision mode: {modeLabel}
+        {!hasStarted ? (
+          <View style={styles.homeContent}>
+            <ThemedText type="title" style={styles.homeTitle}>
+              Find the odd tile
             </ThemedText>
-          )}
-        </View>
+            <ThemedText themeColor="textSecondary" style={styles.homeDescription}>
+              Test your vision, beat the clock, and see how high you can score.
+            </ThemedText>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Play Color Clash"
+              disabled={!loaded}
+              onPress={restart}
+              style={({ pressed }) => [styles.playButton, pressed && styles.pressed, !loaded && styles.disabled]}
+            >
+              <ThemedText type="smallBold" style={styles.playButtonText}>
+                {loaded ? 'Play' : 'Loading…'}
+              </ThemedText>
+            </Pressable>
+            <ThemedText type="small" themeColor="textSecondary">
+              Tap the tile that looks different
+            </ThemedText>
+          </View>
+        ) : (
+          <>
+            <ThemedView type="backgroundElement" style={styles.stats}>
+              <Stat label="Level" value={level} />
+              <Stat label="Score" value={score} />
+              <Stat label="Lives" value={'♥'.repeat(Math.max(lives, 0)) || '–'} />
+              {timed && (
+                <Stat label="Time" value={`${timeLeft}s`} warn={timeLeft <= 10} />
+              )}
+            </ThemedView>
+
+            <ThemedText themeColor="textSecondary" accessibilityLiveRegion="polite">
+              {timeUp ? "Time's Up!" : feedback}
+            </ThemedText>
+
+            {/* The board measures the remaining space so it stays playable in portrait,
+                landscape, and short windows. */}
+            <View
+              style={styles.boardArea}
+              onLayout={({ nativeEvent }) => {
+                const { width: areaWidth, height: areaHeight } = nativeEvent.layout;
+                setBoardArea((current) =>
+                  current.width === areaWidth && current.height === areaHeight
+                    ? current
+                    : { width: areaWidth, height: areaHeight },
+                );
+              }}
+            >
+              {!loaded ? (
+                <ThemedView style={[styles.boardPlaceholder, { width: gridWidth, height: gridWidth }]} />
+              ) : gameOver ? (
+                <View style={styles.gameOverActions}>
+                  <Pressable onPress={restart} style={({ pressed }) => pressed && styles.pressed}>
+                    <ThemedView type="backgroundSelected" style={styles.button}>
+                      <ThemedText type="smallBold">Play again (score {score})</ThemedText>
+                    </ThemedView>
+                  </Pressable>
+                  <Pressable onPress={goHome} style={({ pressed }) => [styles.homeButton, pressed && styles.pressed]}>
+                    <ThemedText type="smallBold" themeColor="textSecondary">Home</ThemedText>
+                  </Pressable>
+                </View>
+              ) : gridWidth > 0 ? (
+                <TileGrid round={round} size={gridWidth} onTilePress={handleTilePress} />
+              ) : null}
+
+              {visionMode !== 'standard' && (
+                <ThemedText type="small" themeColor="textSecondary">
+                  Vision mode: {modeLabel}
+                </ThemedText>
+              )}
+            </View>
+          </>
+        )}
       </SafeAreaView>
     </ThemedView>
   );
@@ -212,6 +256,35 @@ const styles = StyleSheet.create({
   boardPlaceholder: {
     aspectRatio: 1,
   },
+  homeContent: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.three,
+  },
+  homeTitle: {
+    textAlign: 'center',
+  },
+  homeDescription: {
+    maxWidth: 300,
+    textAlign: 'center',
+  },
+  playButton: {
+    minWidth: 180,
+    alignItems: 'center',
+    paddingVertical: Spacing.three,
+    paddingHorizontal: Spacing.five,
+    borderRadius: Spacing.four,
+    backgroundColor: '#208AEF',
+  },
+  playButtonText: {
+    color: '#ffffff',
+    fontSize: 20,
+  },
+  disabled: {
+    opacity: 0.6,
+  },
   stat: {
     alignItems: 'center',
   },
@@ -223,6 +296,14 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.five,
     borderRadius: Spacing.four,
+  },
+  gameOverActions: {
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  homeButton: {
+    paddingVertical: Spacing.one,
+    paddingHorizontal: Spacing.three,
   },
   pressed: {
     opacity: 0.7,
