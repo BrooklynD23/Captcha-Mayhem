@@ -1,5 +1,5 @@
 // import { useSyncExternalStore, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 
 const STARTING_LIVES = 3;
 const TIME_LIMIT = 60;      // seconds per game in timed mode
+const MAX_GRID_SIZE = 420;
 
 // True in the browser/app, false during web server rendering. Colors are random,
 // // so the board is only drawn on the client to avoid a server/client mismatch.
@@ -29,8 +30,16 @@ const TIME_LIMIT = 60;      // seconds per game in timed mode
 export default function GameScreen() {
   const { visionMode, assist, timed, loaded } = useSettings();
   const isFocused = useIsFocused();
-  const { width } = useWindowDimensions();
-  const gridWidth = Math.min(width - Spacing.four * 2, 420);
+  const [boardArea, setBoardArea] = useState({ width: 0, height: 0 });
+  const visionLabelHeight = visionMode === 'standard' ? 0 : Spacing.three;
+  const gridWidth = Math.max(
+    0,
+    Math.min(
+      boardArea.width,
+      boardArea.height - visionLabelHeight - Spacing.three,
+      MAX_GRID_SIZE,
+    ),
+  );
 
   const [level, setLevel] = useState(1);
   const [score, setScore] = useState(0);
@@ -114,23 +123,35 @@ export default function GameScreen() {
         
         {/* Saved settings load on the device, so the board waits for them. This also
            keeps the web server render (which cannot read them) free of random colors. */}
-        {!loaded ? (
-          <ThemedView style={styles.boardPlaceholder} />
-        ) : gameOver ? (
-          <Pressable onPress={restart} style={({ pressed }) => pressed && styles.pressed}>
-            <ThemedView type="backgroundSelected" style={styles.button}>
-              <ThemedText type="smallBold">Play again (score {score})</ThemedText>
-            </ThemedView>
-          </Pressable>
-        ) : (
-          <TileGrid round={round} size={gridWidth} onTilePress={handleTilePress} />
-        )}
+        <View
+          style={styles.boardArea}
+          onLayout={({ nativeEvent }) => {
+            const { width: areaWidth, height: areaHeight } = nativeEvent.layout;
+            setBoardArea((current) =>
+              current.width === areaWidth && current.height === areaHeight
+                ? current
+                : { width: areaWidth, height: areaHeight },
+            );
+          }}
+        >
+          {!loaded ? (
+            <ThemedView style={[styles.boardPlaceholder, { width: gridWidth, height: gridWidth }]} />
+          ) : gameOver ? (
+            <Pressable onPress={restart} style={({ pressed }) => pressed && styles.pressed}>
+              <ThemedView type="backgroundSelected" style={styles.button}>
+                <ThemedText type="smallBold">Play again (score {score})</ThemedText>
+              </ThemedView>
+            </Pressable>
+          ) : gridWidth > 0 ? (
+            <TileGrid round={round} size={gridWidth} onTilePress={handleTilePress} />
+          ) : null}
 
-        {visionMode !== 'standard' && (
-          <ThemedText type="small" themeColor="textSecondary">
-            Vision mode: {modeLabel}
-          </ThemedText>
-        )}
+          {visionMode !== 'standard' && (
+            <ThemedText type="small" themeColor="textSecondary">
+              Vision mode: {modeLabel}
+            </ThemedText>
+          )}
+        </View>
       </SafeAreaView>
     </ThemedView>
   );
@@ -165,8 +186,9 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    width: '100%',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     gap: Spacing.three,
     paddingHorizontal: Spacing.four,
     paddingBottom: BottomTabInset + Spacing.three,
@@ -179,10 +201,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     borderRadius: Spacing.four,
   },
-  // Fixed size (not based on window width) so the server and browser render it the same.
-  boardPlaceholder: {
+  boardArea: {
+    flex: 1,
+    minHeight: 0,
     width: '100%',
-    maxWidth: 420,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.three,
+  },
+  boardPlaceholder: {
     aspectRatio: 1,
   },
   stat: {

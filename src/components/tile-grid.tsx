@@ -16,23 +16,31 @@ export function TileGrid({ round, size, onTilePress }: Props) {
 
   return (
     <View style={[styles.grid, { width: size, height: size, gap }]}>
-      {Array.from({ length: count }, (_, i) => (
-        <Pressable
-          key={i}
-          onPress={() => onTilePress(i)}
-          // Same label for every tile so screen readers don't reveal the answer.
-          accessibilityRole="button"
-          accessibilityLabel={`Tile ${i + 1} of ${count}`}
-          style={({ pressed }) => [
-            styles.tile,
-            {
-              width: tile,
-              height: tile,
-              backgroundColor: i === round.oddIndex ? round.odd : round.base,
-              opacity: pressed ? 0.8 : 1,
-            },
-          ]}
-        />
+      {Array.from({ length: round.gridSize }, (_, row) => (
+        <View key={row} style={[styles.row, { gap }]}>
+          {Array.from({ length: round.gridSize }, (_, column) => {
+            const i = row * round.gridSize + column;
+
+            return (
+              <Pressable
+                key={i}
+                onPress={() => onTilePress(i)}
+                // Same label for every tile so screen readers don't reveal the answer.
+                accessibilityRole="button"
+                accessibilityLabel={`Tile ${i + 1} of ${count}`}
+                style={({ pressed }) => [
+                  styles.tile,
+                  {
+                    width: tile,
+                    height: tile,
+                    backgroundColor: i === round.oddIndex ? round.odd : round.base,
+                    opacity: pressed ? 0.8 : 1,
+                  },
+                ]}
+              />
+            );
+          })}
+        </View>
       ))}
     </View>
   );
@@ -40,8 +48,13 @@ export function TileGrid({ round, size, onTilePress }: Props) {
 
 const styles = StyleSheet.create({
   grid: {
+    alignSelf: 'center',
+    flexShrink: 0,
+    justifyContent: 'space-between',
+  },
+  row: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexShrink: 0,
   },
   tile: {
     borderRadius: Spacing.two,
