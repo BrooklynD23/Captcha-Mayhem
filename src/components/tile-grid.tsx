@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
-import type { Round } from '@/game/colors';
+import type { Round } from '@/game/round-logic';
 
 type Props = {
   round: Round;

@@ -5,7 +5,7 @@ import { Fredoka_500Medium } from '@expo-google-fonts/fredoka/500Medium';
 import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold';
 import { useFonts } from '@expo-google-fonts/fredoka/useFonts';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { AnimatedSplashOverlay } from '@/components/animated-splash';
 import AppTabs from '@/components/app-tabs';
 import { SettingsProvider } from '@/context/settings';
 

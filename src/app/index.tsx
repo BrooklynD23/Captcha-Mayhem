@@ -7,7 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { TileGrid } from '@/components/tile-grid';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useSettings, VisionModeOptions } from '@/context/settings';
-import { generateRound, scoreForLevel, type Round } from '@/game/colors';
+import { generateRound, scoreForLevel, type Round } from '@/game/round-logic';
 
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
