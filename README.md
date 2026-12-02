@@ -2,6 +2,19 @@
 
 Color Clash is a mobile-first Expo game about visual perception. Each round displays a grid of tiles that are almost the same color. Exactly one tile is a slightly different shade, and the player must tap the odd tile out.
 
+## Team
+
+Team 1 · CS 4750-01 Mobile App Development · Fall 2026
+
+- Kian Naderi
+- Lucia Maturino Iniguez
+- Carter Do
+- Danny Tran
+- Caleb Szeto
+- Ryan Pham
+
+All members contributed equally.
+
 ## Requirements
 
 - Git
@@ -121,11 +134,11 @@ Other Accessibility Features:
 
 ### Where the Code Lives
 
-- `src/game/colors.ts`: the safe hue list for each mode (`HUES`) and the difficulty curve (`deltaForLevel`, `gridSizeForLevel`) 
+- `src/game/round-logic.ts`: the safe hue list for each mode (`HUES`) and the difficulty curve (`deltaForLevel`, `gridSizeForLevel`) 
 - `src/context/settings.tsx`: the saved settings (vision mode, assist, timer)
 - `src/app/settings.tsx`: the Settings screen
 
-To add a new mode, add it to `VisionMode` and `VisionModeOptions` in `settings.tsx` and give it a hue list in `HUES`. TypeScript will flag `HUES` until you do.
+To add a new mode, add it to `VisionMode` and `VisionModeOptions` in `src/context/settings.tsx` and give it a hue list in `HUES` in `src/game/round-logic.ts`. TypeScript will flag `HUES` until you do.
 
 ### Testing Color Vision Modes
 
@@ -150,6 +163,31 @@ assets/           # App icons, splash screen, and other static assets
 app.json          # Expo configuration
 package.json      # Scripts and dependencies
 ```
+
+### Key files
+
+Start here when you are looking for something:
+
+| Path | What it is |
+| --- | --- |
+| `src/app/_layout.tsx` | Root layout: loads the Fredoka fonts, shows the splash overlay, sets up the tabs and the settings provider |
+| `src/app/index.tsx` | Game screen (route `/`): plays the rounds |
+| `src/app/settings.tsx` | Settings screen (route `/settings`): vision mode and other options |
+| `src/components/tile-grid.tsx` | The grid of color tiles for one round |
+| `src/components/animated-splash.tsx` | Animated splash overlay shown at startup (`.web.tsx` and `.module.css` are the web version) |
+| `src/components/app-tabs.tsx` | Bottom tab bar (`app-tabs.web.tsx` is the web version) |
+| `src/components/themed-text.tsx`, `themed-view.tsx` | Text and View wrappers that apply theme colors and fonts |
+| `src/components/external-link.tsx`, `hint-row.tsx`, `web-badge.tsx`, `ui/collapsible.tsx` | Expo template components. The app does not import them |
+| `src/constants/theme.ts` | Colors, fonts, spacing, and layout sizes |
+| `src/global.css` | Web font variables used by `theme.ts` |
+| `src/context/settings.tsx` | Saved settings (vision mode, assist, timer) and the hook that reads them |
+| `src/game/round-logic.ts` | Round generation, difficulty curve, and scoring. No UI code |
+| `src/hooks/use-theme.ts`, `use-color-scheme.ts` | Theme colors and light/dark detection (`.web.ts` is the web version) |
+| `scripts/reset-project.js` | Expo template reset script. It deletes or moves `src/`, so read its warning before running it |
+| `assets/` | App icons, splash screen, and other static assets |
+| `app.json` | Expo configuration |
+| `package.json` | Scripts and dependencies |
+| `eslint.config.js` | Lint rules for `npm run lint` |
 
 ## Troubleshooting
 
