@@ -1,3 +1,12 @@
+/**
+ * Team 1 · CS 4750-01 Mobile App Development · Fall 2026
+ * Color Clash — src/components/animated-splash.module.css
+ *
+ * Styles for the web splash. Used only by animated-splash.web.tsx, which
+ * cannot use the native gradient style that animated-splash.tsx relies on.
+ */
+
+/* Blue rounded square behind the logo. 128px matches the native size. */
 .expoLogoBackground {
   background-image: linear-gradient(180deg, #3c9ffe, #0274df);
   border-radius: 40px;

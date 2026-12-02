@@ -1,9 +1,22 @@
+/*
+ * Team 1 · CS 4750-01 Mobile App Development · Fall 2026
+ * Color Clash — src/global.css
+ *
+ * Web-only font stacks. Imported by src/constants/theme.ts and read by the
+ * web branch of Fonts. Native builds ignore these variables.
+ */
+
 :root {
+  /* Sans-serif stack for the web UI. Spline Sans is listed first but is not
+     bundled with the app, so browsers normally fall back to the next entries. */
   --font-display:
     Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
     Segoe UI Symbol, Noto Color Emoji;
+  /* Monospace stack, used for code-like text on the web. */
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+  /* Rounded sans-serif stack, for the web equivalent of Fonts.rounded. */
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
+  /* Serif stack, for the web equivalent of Fonts.serif. */
   --font-serif: Georgia, 'Times New Roman', serif;
 }
